@@ -1,0 +1,26 @@
+name: Build 1.54 ST7789
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build_154_st7789.yml'
+      - 'main/boards/bread-compact-wifi-lcd/**'
+
+jobs:
+  build_154:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build bread-compact-wifi-lcd (240x240 SPI_MODE 3 + VI_VN)
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          python scripts/build.py bread-compact-wifi-lcd --name bread-compact-wifi-lcd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xiaozhi_154_240x240_vi
+          path: build/merged-binary.bin
+          if-no-files-found: error
